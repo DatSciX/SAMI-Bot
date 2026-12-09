@@ -51,6 +51,8 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
             if length < 1 or length > 12_000:
                 return self._json_response(400, {"error": "Invalid search request."})
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                return self._json_response(400, {"error": "Expected a JSON object."})
             term = str(payload.get("query", "")).strip()[:100]
             api_key = str(payload.get("key", "")).strip()[:256]
             if not term or not api_key:
@@ -92,6 +94,8 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
             if length < 1 or length > 4_000:
                 return self._json_response(400, {"error": "Invalid web search request."})
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(payload, dict):
+                return self._json_response(400, {"error": "Expected a JSON object."})
             term = str(payload.get("query", "")).strip()[:200]
             if not term:
                 return self._json_response(400, {"error": "Enter a search phrase."})
