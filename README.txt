@@ -15,7 +15,7 @@ REQUIREMENTS
 MODELS AND SPECIALIST HELP
 - Compact Qwen2.5 0.5B is the fastest and remains the default.
 - Qwen2.5 1.5B is a larger general model. Its quantized weights are about 1.8 GB; the first download can take a while.
-- Qwen2.5 Coder 3B is a coding-focused option and needs substantially more memory and download time. If it is too slow or fails to load, use the 0.5B or 1.5B model.
+- Qwen2.5 Coder 3B is a coding-focused option, loads with one CPU thread, and needs substantially more memory and download time. If it reports an Aborted/WASM error while loading, close other memory-heavy apps and retry, or use the 1.5B/0.5B model. Detailed mode changes reply length after loading; it does not help a model-load memory failure.
 - Choose Coding expert, Math tutor, Science coach, or Study coach under Expert focus. These options adjust the instructions sent to the model; they do not add knowledge to the model or guarantee correct answers.
 - The built-in calculator evaluates basic arithmetic, powers, parentheses, pi, e, square roots, and common trigonometric/log functions locally. Trigonometric functions use radians.
 
@@ -25,7 +25,8 @@ EXTRA CHAT TOOLS
 - Search filters messages in the current conversation. Regenerate asks the model for another version of the last answer.
 - Custom assistant instructions are stored in this browser and added to the system prompt.
 - Ctrl+K focuses the message box; Ctrl+Enter sends.
-- Use the Chat, Music, Tools, Library, and Settings tabs to switch between SAMI's areas. Music contains YouTube search, results, embedded playback, fullscreen, and video/playlist link playback.
+- Use the Chat, Browser, Music, Tools, Library, and Settings tabs to switch between SAMI's areas. Browser searches show results inside SAMI; choose a result to view its http/https page in the embedded viewer, and save bookmarks. Some websites block embedding or require browser sign-in; use Open outside SAMI for those pages.
+- Music uses a YouTube-style search layout with larger result thumbnails and details, embedded playback, fullscreen, and video/playlist link playback. Open Search setup to add or change the YouTube API key.
 - Tools includes a local math calculator, message search, screen sharing and solving, chat actions, and prompt templates. Library includes named chat saves, JSON import/export, and an autosaving private scratchpad with text download.
 - Settings lets you choose the model, speed, assistant style, and specialist focus; customize theme, accent, background dim, text size, message width, and corner shape; and toggle compact layout, animation, intro, Enter-to-send, and auto-scroll. Preferences save in this browser.
 

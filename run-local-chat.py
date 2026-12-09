@@ -1,6 +1,7 @@
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -8,10 +9,43 @@ from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 
+class DuckDuckGoResults(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.results = []
+        self.current = None
+        self.capture = None
+        self.capture_tag = None
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = attrs.get("class", "").split()
+        if "result__a" in classes:
+            self.current = {"url": attrs.get("href", ""), "title": "", "snippet": ""}
+            self.results.append(self.current)
+            self.capture, self.capture_tag, self.text = "title", tag, []
+        elif "result__snippet" in classes and self.current is not None:
+            self.capture, self.capture_tag, self.text = "snippet", tag, []
+
+    def handle_data(self, data):
+        if self.capture:
+            self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if self.capture and tag == self.capture_tag:
+            self.current[self.capture] = " ".join(" ".join(self.text).split())
+            self.capture = self.capture_tag = None
+            self.text = []
+
+
 class IsolatedHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
-        if urlparse(self.path).path != "/youtube-search":
-            return self._json_response(404, {"error": "This SAMI server does not have the music search route. Restart it from the updated package folder."})
+        route = urlparse(self.path).path
+        if route == "/browser-search":
+            return self._browser_search()
+        if route != "/youtube-search":
+            return self._json_response(404, {"error": "This SAMI server does not have the requested search route. Restart it from the updated package folder."})
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length < 1 or length > 12_000:
@@ -41,6 +75,8 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
                         "videoId": video_id,
                         "title": snippet.get("title", "YouTube video"),
                         "channel": snippet.get("channelTitle", ""),
+                        "description": str(snippet.get("description", ""))[:360],
+                        "publishedAt": snippet.get("publishedAt", ""),
                     })
             return self._json_response(200, {"results": results})
         except HTTPError as error:
@@ -49,6 +85,45 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
             return self._json_response(502, {"error": "YouTube search failed. Check the API key and try again."})
         except (URLError, TimeoutError, ValueError, OSError):
             return self._json_response(502, {"error": "YouTube search is unavailable. Check your internet connection and API key."})
+
+    def _browser_search(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 4_000:
+                return self._json_response(400, {"error": "Invalid web search request."})
+            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            term = str(payload.get("query", "")).strip()[:200]
+            if not term:
+                return self._json_response(400, {"error": "Enter a search phrase."})
+            params = urlencode({"q": term, "kl": "us-en"})
+            request = Request(
+                f"https://html.duckduckgo.com/html/?{params}",
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "Accept": "text/html"},
+            )
+            with urlopen(request, timeout=15) as response:
+                html = response.read(2_000_000).decode("utf-8", errors="replace")
+            parser = DuckDuckGoResults()
+            parser.feed(html)
+            results = []
+            for item in parser.results:
+                raw_url = item.get("url", "")
+                parsed = urlparse(raw_url if not raw_url.startswith("//") else "https:" + raw_url)
+                if parsed.hostname and (parsed.hostname == "duckduckgo.com" or parsed.hostname.endswith(".duckduckgo.com")) and parsed.path == "/l/":
+                    raw_url = parse_qs(parsed.query).get("uddg", [""])[0]
+                target = urlparse(raw_url)
+                if target.scheme not in ("http", "https") or not target.netloc:
+                    continue
+                title = item.get("title", "").strip()
+                if not title:
+                    continue
+                results.append({"title": title[:240], "url": raw_url[:2000], "snippet": item.get("snippet", "")[:500]})
+                if len(results) >= 12:
+                    break
+            return self._json_response(200, {"query": term, "results": results})
+        except HTTPError:
+            return self._json_response(502, {"error": "The search provider declined the request. Wait a moment and try again."})
+        except (URLError, TimeoutError, ValueError, OSError):
+            return self._json_response(502, {"error": "Web search could not connect. Check your internet connection and try again."})
 
     def do_GET(self):
         parsed = urlparse(self.path)
