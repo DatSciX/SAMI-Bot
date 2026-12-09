@@ -147,7 +147,7 @@ Chat messages, named saves, scratchpad notes, custom instructions and preference
 - **The Browser deck is a viewer, not a browser.** Any site that sends `X-Frame-Options` or a `frame-ancestors` policy will refuse to render; SAMI detects YouTube/Google/DuckDuckGo and offers *Open outside SAMI*, but it cannot detect every site. Search results come from DuckDuckGo's HTML endpoint — not an official API — so it rate-limits, and it is not a crawler.
 - **OCR is English-only** and reads one snapshot of one tab — not a live screen feed.
 - **Music search needs a Google Cloud project.** Enable YouTube Data API v3, create a key, restrict it to that API. The default quota allows roughly 100 searches/day per project. Some videos block embedding.
-- **No automated test suite ships with this package.** The calculator, markdown renderer, storage and YouTube proxy have been exercised by hand; there is no CI gate. Treat changes accordingly.
+- **Automated smoke tests:** run `python -m unittest discover -s tests -v` from the repository root. GitHub Actions runs these checks on Windows and Linux. They cover static assets, isolation headers, route wiring, invalid requests and launcher packaging; browser inference, OCR and live external services still require manual testing.
 
 ---
 
