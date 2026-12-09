@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <title>SAMI</title>
+  <link rel="icon" type="image/png" href="chat-logo.png?v=2">
+  <style>
+    :root{color-scheme:dark;--bg:#10131b;--panel:#171b25;--panel2:#1d2230;--line:#2b3140;--text:#f4f6fb;--muted:#a0a8b9;--accent:#b5f36b;--user:#293347;--danger:#ff9d9d}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,"Segoe UI",sans-serif;min-height:100vh;position:relative}body::before{content:"";position:fixed;inset:0;background:url("chat-background.png") center/cover no-repeat;z-index:-2}body::after{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(7,9,13,.79),rgba(10,13,19,.62) 52%,rgba(7,9,13,.78));z-index:-1}.app{max-width:1440px;height:100dvh;min-height:620px;margin:auto;padding:0 22px;display:flex;flex-direction:column;position:relative;z-index:1}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-shrink:0}.brand{display:flex;gap:12px;align-items:center}.mark{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#c7c7c7;border:1px solid #727987}.brand strong{font-size:16px}.brand small{display:block;color:var(--muted);font-size:12px}.actions{display:flex;align-items:center;gap:10px}.status{font-size:12px;color:var(--muted);margin-right:5px}.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 13px;font-size:13px;cursor:pointer}.btn:hover{border-color:#677286;background:var(--panel2)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#172012;font-weight:700}.btn:disabled{opacity:.5;cursor:default}
+    main{flex:1;min-height:0;display:flex;flex-direction:column}.messages{flex:1;overflow:auto;padding:26px 0 20px;scroll-behavior:smooth}.welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0 45px}.welcome-icon{width:118px;height:118px;object-fit:contain;border-radius:28px;background:#c7c7c7;margin-bottom:17px;border:1px solid #727987}.welcome h1{font-size:clamp(26px,4vw,37px);letter-spacing:-.04em;margin:0 0 10px}.welcome p{color:var(--muted);max-width:500px;margin:0 0 23px}.suggestions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}.suggestion{background:#171b25;border:1px solid var(--line);border-radius:12px;color:#d4d9e4;padding:10px 13px;font-size:13px;cursor:pointer}.suggestion:hover{border-color:#91be5b;color:white}
+    .message{max-width:780px;margin:0 auto 22px;display:flex;gap:12px;align-items:flex-start}.message.user{justify-content:flex-end}.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;background:#b5f36920;color:var(--accent);display:grid;place-items:center;font-weight:800}.user .avatar{order:2;background:#354158;color:#e3e9f5}.bubble{max-width:min(680px,calc(100% - 45px));padding:12px 15px;border-radius:4px 15px 15px 15px;background:var(--panel);border:1px solid #252b38;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{order:1;background:var(--user);border-color:#354158;border-radius:15px 4px 15px 15px}.bubble.error{color:var(--danger)}.bubble p{margin:.3em 0}.bubble h1,.bubble h2,.bubble h3{margin:.5em 0 .25em;line-height:1.25}.bubble ul,.bubble ol{margin:.3em 0;padding-left:1.5em}.bubble code{font: .92em ui-monospace,Consolas,monospace;background:#0e121a;padding:2px 5px;border-radius:5px}.code-block{margin:10px 0;border:1px solid #ffffff20;border-radius:10px;overflow:hidden;background:#0c1017}.code-head{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;color:#b6c0ce;font:11px system-ui;background:#ffffff08}.code-head button{border:1px solid #ffffff25;background:#171b25;color:var(--text);border-radius:6px;padding:4px 8px;cursor:pointer}.code-block pre{margin:0;padding:12px;overflow:auto;white-space:pre;font:12px/1.55 ui-monospace,Consolas,monospace;color:#e3e9f5}.hidden{display:none!important}
+    .compose-wrap{padding:10px 18px 17px;background:transparent}.composer{max-width:900px;margin:auto;border:1px solid #ffffff28;background:rgba(16,20,28,.93);border-radius:17px;padding:11px 12px 9px}.composer:focus-within{border-color:#b5f36b80}.composer textarea{width:100%;resize:none;max-height:160px;min-height:28px;background:transparent;color:var(--text);border:0;outline:0;padding:3px 4px 8px;line-height:1.5}.composer textarea::placeholder{color:#a2aabc}.compose-bottom{display:flex;justify-content:space-between;align-items:center}.hint{color:#a0a8b9;font-size:11px;padding-left:4px}.send{height:36px;min-width:39px;border:0;border-radius:11px;background:var(--accent);color:#172012;font-weight:800;font-size:17px;cursor:pointer}.send:disabled{opacity:.4;cursor:default}.footnote{text-align:center;color:#c1c8d5;font-size:11px;margin-top:9px}.progress{max-width:900px;margin:0 auto 10px;color:#d7ffa9;font-size:12px;text-align:center;min-height:18px}.thinking:after{content:"";animation:dots 1.2s steps(4,end) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
+    .workspace{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;flex:1;min-height:0;padding:14px 0 18px}.sidebar{overflow:auto;padding:14px;border:1px solid #ffffff24;background:rgba(12,15,21,.86);border-radius:18px}.clock-card,.side-card{border:1px solid #ffffff20;background:rgba(255,255,255,.045);border-radius:14px;padding:14px;margin-bottom:12px}.clock-time{font-size:32px;font-weight:700;letter-spacing:-.04em;line-height:1.15;font-variant-numeric:tabular-nums}.clock-date{color:#b3bccb;font-size:12px;margin-top:5px}.side-title{font-size:11px;color:#aeb7c6;text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}.side-card select,.side-card input,.side-card textarea{width:100%;padding:9px 10px;border-radius:9px;background:#171b25;color:var(--text);border:1px solid #ffffff25;outline:none}.side-card textarea{min-height:70px;resize:vertical}.side-help{color:#a1aabc;font-size:11px;margin-top:7px;line-height:1.4}.stats{display:flex;justify-content:space-between;color:#c3cad6;font-size:12px}.tool-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool-buttons .btn{padding:8px 7px;font-size:12px}.quick-list{display:grid;gap:7px}.quick-list .suggestion{width:100%;text-align:left;padding:9px 10px;font-size:12px}.chat-shell{display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid #ffffff25;background:rgba(10,13,19,.65);border-radius:18px}.chat-shell .messages{padding:20px 18px;}.chat-shell .message{max-width:900px}.chat-shell .bubble{background:rgba(20,24,32,.94);border-color:#ffffff20}.chat-shell .user .bubble{background:rgba(38,50,68,.95)}.chat-shell .welcome p{color:#d0d5df}.chat-shell .welcome-icon{box-shadow:0 12px 40px #0006}.chat-shell header{background:transparent}
+    .music-current{font-size:11px;color:#d7ffa9;margin-top:7px;overflow-wrap:anywhere}
+    .view-tabs{display:flex;gap:7px;padding:10px 0 0;flex-shrink:0;overflow-x:auto}.view-tab{flex:0 0 auto;border:1px solid #ffffff25;background:rgba(18,22,30,.88);color:#c7cfdd;border-radius:10px 10px 0 0;padding:8px 16px;font:600 12px system-ui;cursor:pointer}.view-tab[aria-selected="true"]{background:rgba(181,243,107,.14);border-color:#b5f36b77;color:#e8ffd0}.music-view,.feature-view{flex:1;min-height:0;display:flex;justify-content:center;padding:14px 0 18px}.music-shell,.feature-shell{width:min(1060px,100%);overflow:auto;padding:20px;border:1px solid #ffffff25;background:rgba(10,13,19,.78);border-radius:18px}.music-shell h1,.feature-shell h1{font-size:23px;margin:0 0 4px}.music-shell>p,.feature-shell>p{font-size:13px;color:#aeb7c6;margin:0 0 16px}.music-card{max-width:none;margin:0;padding:18px}.music-card .youtube-search-results{max-height:250px}.music-card .youtube-player-wrap iframe{height:360px}.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;align-items:start}.feature-grid .side-card{margin:0}.feature-grid .wide-card{grid-column:1/-1}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;color:#d5dce8;font-size:13px}.setting-row input[type=range]{width:48%;accent-color:var(--accent)}.setting-row input[type=color]{width:44px;height:34px;padding:2px;border:1px solid #ffffff30;border-radius:8px;background:#171b25}.setting-row select{max-width:55%}.toggle-row{justify-content:flex-start}.toggle-row input{accent-color:var(--accent)}.setting-note{font-size:11px;color:#9faabd;margin-top:5px}.library-notes{min-height:260px!important}.compact-ui .side-card,.compact-ui .clock-card{padding:10px}.compact-ui .workspace{gap:10px}.motion-off *, .motion-off *::before,.motion-off *::after{animation:none!important;transition:none!important}.motion-off .intro-splash{display:none!important}
+    .youtube-key-row{display:flex;gap:7px}.youtube-key-row input{min-width:0}.youtube-search-results{display:grid;gap:7px;max-height:300px;overflow:auto;margin-top:9px}.youtube-result{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;padding:7px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff06}.youtube-result img{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#080a0e}.youtube-result-info{min-width:0}.youtube-result-play{display:block;width:100%;padding:0;border:0;background:none;color:#eff5e6;text-align:left;font:600 12px/1.35 system-ui;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.youtube-result-channel{color:#aeb7c6;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.youtube-player-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}.youtube-player-bar button{border:1px solid #ffffff25;background:#171b25;color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}.youtube-player-wrap iframe{display:block;width:100%;height:220px;border:0;border-radius:10px;background:#080a0e;margin-top:7px}.youtube-art img{display:block;width:100%;max-height:125px;object-fit:cover;border-radius:9px;margin-top:8px;background:#080a0e}.youtube-art .music-current{color:#eff5e6;font-weight:600}.youtube-player-wrap:fullscreen{background:#050608;display:grid;place-items:center;padding:16px}.youtube-player-wrap:fullscreen iframe{width:min(100vw,1400px);height:min(78vh,800px);aspect-ratio:16/9;margin:0}
+    .youtube-shell{width:min(1280px,100%);padding:20px 24px}.youtube-topbar{display:grid;grid-template-columns:180px minmax(240px,680px) 1fr;align-items:center;gap:24px;padding-bottom:17px;border-bottom:1px solid #ffffff18}.youtube-brand{display:flex;align-items:center;gap:9px}.youtube-brand strong{display:block;font-size:17px;letter-spacing:-.03em}.youtube-brand small{display:block;color:#a0a8b9;font-size:10px}.youtube-brand-mark{width:32px;height:23px;border-radius:7px;background:#ff3030;color:white;display:grid;place-items:center;font-size:12px;padding-left:2px}.youtube-searchbar{height:44px;display:flex;width:100%;max-width:680px}.youtube-searchbar input{flex:1;min-width:0;border:1px solid #ffffff2b;border-right:0;border-radius:24px 0 0 24px;background:#0e1117;color:var(--text);padding:0 18px;font:14px system-ui;outline:none}.youtube-searchbar input:focus{border-color:#5f82b9;box-shadow:inset 1px 0 #5f82b9,inset 0 1px #5f82b9,inset 0 -1px #5f82b9}.youtube-searchbar button{width:66px;border:1px solid #ffffff2b;border-radius:0 24px 24px 0;background:#ffffff12;color:#f5f6f7;font-size:24px;cursor:pointer}.youtube-api-settings{max-width:680px;margin:12px auto 0;color:#b9c2d0;font-size:11px}.youtube-api-settings summary,.youtube-link-entry summary{cursor:pointer;color:#aeb7c6}.youtube-api-settings .youtube-key-row{margin-top:8px}.youtube-api-settings input{width:100%;padding:9px 11px;border:1px solid #ffffff25;border-radius:8px;background:#10141c;color:var(--text)}.youtube-page-heading{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}.youtube-page-heading h1{font-size:18px;margin:0;font-weight:650}.youtube-page-heading p{font-size:12px;color:#aeb7c6;margin:3px 0 0}.youtube-content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.9fr);gap:24px;align-items:start}.youtube-search-results{max-height:none;overflow:visible;margin:0}.youtube-result{grid-template-columns:minmax(180px,280px) minmax(0,1fr);gap:15px;align-items:start;padding:10px 0;border:0;border-radius:0;background:none}.youtube-result img{width:100%;height:auto;aspect-ratio:16/9;border-radius:11px}.youtube-result-play{font:600 15px/1.4 system-ui;color:#f1f3f4;white-space:normal;overflow:visible;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.youtube-result-channel{font-size:12px;white-space:normal;margin-top:8px}.youtube-result-description{font-size:12px;line-height:1.45;color:#aeb7c6;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.youtube-player-panel{position:sticky;top:8px;border:1px solid #ffffff1f;background:#0d1118;border-radius:14px;padding:12px}.youtube-player-bar{margin:0 0 8px}.youtube-player-bar .music-current{font-size:13px;color:#f1f3f4;font-weight:600;margin:0}.youtube-player-wrap iframe{height:auto;aspect-ratio:16/9;margin-top:8px}.youtube-art img{max-height:170px}.music-player-idle{min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed #ffffff24;border-radius:11px;background:#ffffff04;color:#aeb7c6;text-align:center}.music-player-idle span{font-size:35px;color:#ff5656}.music-player-idle strong{font-size:13px;color:#e2e7ef}.music-player-idle small{font-size:11px}.youtube-player-wrap:not(:empty)+.music-player-idle{display:none}.youtube-link-entry{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff16}.youtube-link-entry input{width:100%;margin-top:9px;padding:9px;border:1px solid #ffffff25;border-radius:8px;background:#171b25;color:var(--text)}.youtube-link-entry button{width:100%;margin-top:7px}.youtube-player-panel>.side-help{margin-top:12px}.model-retry{margin-top:10px}
+    @media(max-width:850px){.youtube-topbar{grid-template-columns:1fr;gap:13px}.youtube-content{grid-template-columns:1fr}.youtube-player-panel{position:static;grid-row:1}.youtube-searchbar{max-width:none}.youtube-api-settings{max-width:none}.youtube-result{grid-template-columns:minmax(130px,38%) minmax(0,1fr);gap:12px}.youtube-shell{padding:15px}}
+    .browser-shell{width:min(1440px,100%);height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}.browser-toolbar{display:grid;grid-template-columns:auto auto auto auto minmax(180px,1fr) auto auto;gap:7px;align-items:center}.browser-toolbar .btn{padding:8px 11px}.browser-address{height:40px;min-width:0;padding:0 14px;border:1px solid #ffffff28;border-radius:22px;background:#0d1118;color:var(--text);font:13px system-ui;outline:none}.browser-address:focus{border-color:#7a91b4;box-shadow:0 0 0 2px #7a91b422}.browser-go{background:#242a34;color:#f2f4f8;border:1px solid #ffffff20;border-radius:20px;padding:9px 14px;cursor:pointer}.browser-toolbar .btn:disabled{opacity:.4}.browser-status{color:#aeb7c6;font-size:11px;min-height:17px}.browser-bookmark-bar{display:flex;align-items:center;gap:7px;min-height:32px;overflow-x:auto}.browser-bookmark-chip{white-space:nowrap;border:1px solid #ffffff20;background:#ffffff08;color:#dfe5ed;border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer}.browser-bookmark-chip:hover{border-color:var(--accent)}.browser-bookmark-chip.remove{color:#e69b9b}.browser-frame-wrap{flex:1;min-height:300px;border:1px solid #ffffff26;border-radius:13px;overflow:hidden;background:white}.browser-frame-wrap.hidden,.browser-search-results[hidden]{display:none}.browser-frame{display:block;width:100%;height:100%;min-height:300px;border:0;background:white}.browser-search-results{display:grid;gap:9px;max-height:min(62vh,760px);overflow:auto}.browser-result{padding:11px 13px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff05}.browser-result-title{display:block;border:0;padding:0;background:none;color:#c1d5ff;font:600 15px/1.4 system-ui;text-align:left;cursor:pointer}.browser-result-url{display:block;margin-top:3px;color:#9ebf91;font-size:11px;overflow-wrap:anywhere}.browser-result-snippet{margin:6px 0 0;color:#c0c7d3;font-size:12px;line-height:1.5}.browser-result-actions{display:flex;gap:7px;margin-top:9px}.browser-result-actions .btn{font-size:10px;padding:5px 9px}.browser-note{color:#aeb7c6;font-size:11px;line-height:1.45}.browser-note a{color:#c1d5ff}@media(max-width:780px){.browser-toolbar{grid-template-columns:repeat(4,auto) minmax(0,1fr)}.browser-toolbar #browserForm{grid-column:1/-1;grid-row:2;display:flex;gap:7px}.browser-toolbar .browser-address{flex:1}.browser-frame-wrap,.browser-frame{min-height:60vh}}
+    .browser-blocked{min-height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;border:1px solid #ffffff22;border-radius:13px;background:radial-gradient(ellipse at center,#1b2230,#0d1118 70%)}.browser-blocked-symbol{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#ff55551c;color:#ff8d8d;font-size:25px}.browser-blocked h2{margin:14px 0 4px;font-size:19px}.browser-blocked p{max-width:600px;margin:0;color:#b1bac9;font-size:13px;line-height:1.55}.browser-blocked .browser-result-actions{justify-content:center;flex-wrap:wrap;margin-top:16px}
+    .intro-splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#242a32 0,#11151c 42%,#080a0e 100%);animation:splashFade .65s 2.65s ease forwards}.intro-splash::before,.intro-splash::after{content:"";position:absolute;width:min(70vw,560px);aspect-ratio:1;border:1px solid #b5f36b24;border-radius:50%;box-shadow:0 0 55px #b5f36b16,inset 0 0 48px #b5f36b0c;animation:splashOrbit 12s linear infinite}.intro-splash::after{width:min(54vw,430px);border-style:dashed;border-color:#d5e8ff25;animation-duration:19s;animation-direction:reverse}.intro-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center}.intro-emblem{position:relative;width:188px;height:188px;display:grid;place-items:center;animation:splashEntry 1.15s cubic-bezier(.17,.8,.22,1) both}.intro-emblem::before,.intro-emblem::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid #d7ffa966;animation:emblemPulse 1.8s ease-out infinite}.intro-emblem::after{inset:-13px;border-color:#c9d7ff4d;animation-delay:.45s}.intro-logo{width:126px;height:126px;border-radius:32px;object-fit:cover;box-shadow:0 0 28px #b5f36b45,0 0 90px #7c96d52a;border:1px solid #f5f7ff55;animation:logoReveal 1.4s cubic-bezier(.16,.75,.25,1) both,logoFloat 5.5s 1.4s ease-in-out infinite}.intro-star{position:absolute;width:7px;height:7px;border-radius:50%;background:#e6f2ff;box-shadow:0 0 15px 5px #b5f36b77;opacity:0}.intro-star.one{top:22px;left:26px;animation:starSpark 1.3s .55s ease-out forwards}.intro-star.two{right:13px;top:53px;animation:starSpark 1.4s .9s ease-out forwards}.intro-star.three{bottom:28px;left:16px;animation:starSpark 1.4s 1.15s ease-out forwards}.intro-kicker{margin-top:25px;color:#c5cddd;font-size:11px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;animation:introRise .6s .55s both}.intro-name{margin:1px 0 0;color:#f7faef;font-size:clamp(34px,6vw,53px);line-height:1.1;font-weight:850;letter-spacing:.18em;text-indent:.18em;text-shadow:0 0 26px #b5f36b42;animation:introRise .7s .72s both}.intro-caption{margin:10px 0 0;color:#aeb7c6;font-size:13px;letter-spacing:.04em;animation:introRise .65s .95s both}.intro-skip{position:absolute;bottom:24px;z-index:2;background:#ffffff0a;border:1px solid #ffffff25;border-radius:999px;color:#dfe5ef;padding:8px 14px;font-size:11px;cursor:pointer}.intro-hide{animation:splashFade .35s ease forwards!important;pointer-events:none}@keyframes splashEntry{from{opacity:0;transform:translateY(32px) scale(.68) rotate(-11deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}@keyframes logoReveal{0%{filter:brightness(.35) saturate(.4);transform:scale(.78) rotate(-8deg)}55%{filter:brightness(1.25) saturate(1.3);transform:scale(1.08) rotate(3deg)}100%{filter:brightness(1) saturate(1);transform:scale(1) rotate(0)}}@keyframes splashOrbit{to{transform:rotate(360deg)}}@keyframes emblemPulse{0%{transform:scale(.84);opacity:.8}100%{transform:scale(1.23);opacity:0}}@keyframes starSpark{0%{opacity:0;transform:scale(.1) translateY(10px)}35%{opacity:1;transform:scale(1.3) translateY(-3px)}100%{opacity:0;transform:scale(.3) translateY(-20px)}}@keyframes splashFade{to{opacity:0;visibility:hidden;pointer-events:none}}
+    @media(prefers-reduced-motion:reduce){.intro-splash{display:none}}
+    @media(max-width:850px){.app{height:auto;min-height:100dvh;padding:0 12px}.workspace{grid-template-columns:1fr;min-height:calc(100dvh - 90px)}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible;padding:10px}.clock-card,.side-card{margin:0}.quick-card{grid-column:1/-1}.chat-shell{min-height:68vh}.actions{gap:6px}.header{height:auto}}
+    @media(max-width:540px){header{height:auto;min-height:68px;gap:8px}.brand{gap:8px}.mark{width:38px;height:38px}.brand strong{font-size:14px}.brand small{font-size:10px}.actions .btn{padding:8px;font-size:11px}.actions .status{display:none}.workspace{padding-top:9px}.clock-time{font-size:25px}.messages{padding-top:15px}.chat-shell .messages{padding:12px 8px}.composer{padding:9px}.hint{font-size:9px}}
+    body{background:linear-gradient(135deg,rgba(7,9,13,var(--veil,.79)),rgba(10,13,19,var(--veil,.62)) 52%,rgba(7,9,13,var(--veil,.79))),url("chat-background.png") center/cover fixed,var(--bg)}body::before,body::after{display:none}.theme-forest{--bg:#0c1512;--panel:#14221c;--panel2:#1b3025;--line:#294434;--accent:#9be58b}.theme-ocean{--bg:#0c131b;--panel:#14202c;--panel2:#1b2b3c;--line:#2b4054;--accent:#77d8e8}.theme-violet{--bg:#15101b;--panel:#21182c;--panel2:#2c203a;--line:#423151;--accent:#d49cff}.side-card,.clock-card,.chat-shell,.music-shell,.feature-shell,.composer{border-radius:var(--ui-radius,14px)}.message{max-width:var(--message-width,780px)}.chat-shell .message{max-width:var(--message-width,900px)}.saved-chat-list{display:grid;gap:7px;margin-top:10px}.saved-chat-entry{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff06}.saved-chat-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e1e7f1;font-size:12px}.saved-chat-entry button{flex:0 0 auto;padding:5px 8px;font-size:10px}
+
+    /* Animation-only visual polish */
+    @keyframes ambientDrift{0%,100%{transform:translate3d(-2%,0,0) rotate(0deg);opacity:.2}50%{transform:translate3d(2%,1%,0) rotate(2deg);opacity:.42}}
+    @keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+    @keyframes introRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes messageEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes avatarPop{0%{transform:scale(.65) rotate(-16deg)}70%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+    @keyframes sheen{0%{background-position:180% 0}100%{background-position:-180% 0}}
+    @keyframes slowOrbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+    @keyframes pulseDot{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+    .app::before{content:"";position:fixed;inset:-35%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 22% 28%,rgba(181,243,107,.11),transparent 34%),radial-gradient(ellipse at 78% 70%,rgba(100,150,255,.10),transparent 32%);filter:blur(48px);animation:ambientDrift 28s ease-in-out infinite}
+    header{animation:introRise .65s cubic-bezier(.2,.8,.2,1) both}
+    .brand{animation:introRise .75s .08s both}
+    .mark{animation:logoFloat 5.5s ease-in-out infinite;transition:filter .3s ease,box-shadow .3s ease}
+    .mark:hover,.welcome-icon:hover{filter:drop-shadow(0 0 14px rgba(181,243,107,.55));transform:translateY(-4px) rotate(4deg) scale(1.04)}
+    .workspace{animation:introRise .75s .12s both}
+    .clock-time{animation:pulseDot 4s ease-in-out infinite;text-shadow:0 0 16px rgba(181,243,107,.16)}
+    .side-card{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease,background .28s ease}
+    .side-card:hover{transform:translateY(-3px);border-color:#b5f36b55;background:rgba(255,255,255,.065)}
+    .btn,.suggestion,.send{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s ease,filter .25s ease}
+    .btn:hover,.suggestion:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(0,0,0,.2)}
+    .btn:active,.suggestion:active,.send:active{transform:translateY(1px) scale(.97)}
+    .btn.primary{background-image:linear-gradient(110deg,var(--accent) 25%,#e4ffb8 45%,var(--accent) 65%);background-size:240% 100%;animation:sheen 8s linear infinite}
+    .send:not(:disabled){animation:pulseDot 3.5s ease-in-out infinite}
+    .welcome-icon{animation:logoFloat 6s ease-in-out infinite;transition:filter .3s ease,transform .3s ease}
+    .welcome h1{background:linear-gradient(100deg,#f4f6fb 15%,#d7ffa9 48%,#f4f6fb 80%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sheen 9s linear infinite}
+    .chat-shell .messages{scroll-behavior:smooth}
+    .message{animation:messageEnter .34s cubic-bezier(.2,.75,.25,1) both}
+    .message .avatar{animation:avatarPop .42s cubic-bezier(.2,.8,.2,1) both}
+    .bubble{transition:border-color .25s ease,box-shadow .25s ease}
+    .bubble.thinking{animation:pulseDot 1.3s ease-in-out infinite}
+    .progress:not(:empty){animation:pulseDot 1.8s ease-in-out infinite}
+    .composer{transition:border-color .25s ease,box-shadow .25s ease}
+    .composer:focus-within{box-shadow:0 0 0 3px rgba(181,243,107,.08),0 0 28px rgba(181,243,107,.12)}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="intro-splash" id="introSplash" aria-hidden="true"><div class="intro-center"><div class="intro-emblem"><img class="intro-logo" src="chat-logo.png" alt=""><i class="intro-star one"></i><i class="intro-star two"></i><i class="intro-star three"></i></div><div class="intro-kicker">Your local AI companion</div><div class="intro-name">SAMI</div><div class="intro-caption">Private chat · creative tools · music</div></div><button class="intro-skip" id="skipIntro" type="button">Skip intro</button></div>
+  <div class="app">
+    <header><div class="brand"><img class="mark" src="chat-logo.png" alt="SAMI logo"><div><strong>SAMI</strong><small>Private local chat · no API key</small></div></div><div class="actions"><div class="status" id="status">Model not loaded</div><button class="btn" id="newChat">＋ New chat</button><button class="btn primary" id="loadModel">Load local model</button></div></header>
+    <nav class="view-tabs" role="tablist" aria-label="SAMI sections"><button class="view-tab" id="chatTab" type="button" role="tab" aria-controls="chatView" aria-selected="true">◉ Chat</button><button class="view-tab" id="browserTab" type="button" role="tab" aria-controls="browserView" aria-selected="false">▣ Browser</button><button class="view-tab" id="musicTab" type="button" role="tab" aria-controls="musicView" aria-selected="false">♫ Music</button><button class="view-tab" id="toolsTab" type="button" role="tab" aria-controls="toolsView" aria-selected="false">⚒ Tools</button><button class="view-tab" id="libraryTab" type="button" role="tab" aria-controls="libraryView" aria-selected="false">▤ Library</button><button class="view-tab" id="settingsTab" type="button" role="tab" aria-controls="settingsView" aria-selected="false">⚙ Settings</button></nav>
+    <main class="workspace" id="chatView" role="tabpanel" aria-labelledby="chatTab">
+      <aside class="sidebar">
+        <div class="clock-card"><div class="side-title">Your local time</div><div class="clock-time" id="clock">--:--:--</div><div class="clock-date" id="clockDate">Loading date…</div></div>
+        <div class="side-card quick-card"><div class="side-title">Quick starts</div><div class="quick-list"><button class="suggestion">Explain something simply</button><button class="suggestion">Help me plan my day</button><button class="suggestion">Brainstorm a fun project</button><button class="suggestion">Write a short story</button><button class="suggestion">Write a Python function that checks whether a word is a palindrome.</button><button class="suggestion">Solve 3x + 7 = 22 and explain each step.</button></div></div>
+      </aside>
+      <section class="chat-shell"><section class="messages" id="messages" aria-live="polite"><div class="welcome" id="welcome"><img class="welcome-icon" src="chat-logo.png" alt="SAMI logo"><h1>Chat With SAMI</h1><p>No API key or GPU needed. The model runs on your computer's CPU. The first download can take a few minutes.</p><div class="suggestions"><button class="suggestion">Explain photosynthesis simply</button><button class="suggestion">Give me a creative writing prompt</button><button class="suggestion">Help me learn Python</button></div></div></section><div class="progress" id="progress"></div>
+        <div class="compose-wrap"><form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Load the model, then write a message…" aria-label="Message" disabled></textarea><div class="compose-bottom"><span class="hint">Enter to send · Shift + Enter for a new line · Ctrl+K focuses input</span><button class="send" id="sendBtn" aria-label="Send" disabled>↑</button></div></form><div class="footnote">Local CPU model: Qwen2.5 0.5B · Specialist prompts guide it; they do not add model knowledge or guarantee correct answers.</div></div>
+      </section>
+    </main>
+    <main class="feature-view hidden" id="browserView" role="tabpanel" aria-labelledby="browserTab" hidden><section class="feature-shell browser-shell"><h1>▣ SAMI Browser</h1><p>Search results appear in SAMI. Choose a result to open its website in the viewer.</p><div class="browser-toolbar"><button class="btn" id="browserBack" type="button" aria-label="Back" title="Back">←</button><button class="btn" id="browserForward" type="button" aria-label="Forward" title="Forward">→</button><button class="btn" id="browserReload" type="button" aria-label="Reload" title="Reload">↻</button><button class="btn" id="browserHome" type="button" aria-label="Home" title="Search home">⌂</button><form id="browserForm" style="display:flex;gap:7px;min-width:0"><input class="browser-address" id="browserAddress" type="search" placeholder="Search web or enter address" autocomplete="url" aria-label="Search the web or enter a website address"><button class="browser-go" type="submit">Go</button></form><button class="btn" id="browserBookmark" type="button" title="Save bookmark">☆ Save</button><button class="btn" id="browserOpenOutside" type="button">↗ Open outside</button></div><div class="browser-bookmark-bar" id="browserBookmarks" aria-label="Saved bookmarks"></div><div class="browser-status" id="browserStatus" aria-live="polite">Type a search or web address above to browse.</div><div class="browser-search-results" id="browserResults" hidden></div><div class="browser-frame-wrap hidden" id="browserFrameWrap"><iframe class="browser-frame" id="browserFrame" title="Web page inside SAMI" src="about:blank" sandbox="allow-forms allow-scripts allow-popups" referrerpolicy="no-referrer"></iframe></div><section class="browser-blocked hidden" id="browserBlocked"><div class="browser-blocked-symbol">↗</div><h2 id="browserBlockedTitle">This website does not allow embedded viewing</h2><p id="browserBlockedText"></p><div class="browser-result-actions"><button class="btn primary hidden" id="browserUseMusic" type="button">♫ Use SAMI Music</button><button class="btn" id="browserSearchInstead" type="button">⌕ Search in SAMI</button><button class="btn" id="browserBlockedOpen" type="button">↗ Open in browser</button></div></section><div class="browser-note">Some websites block display inside other sites, and sign-in or interactive features may not work in this protected view. Use <b>Open outside</b> for a regular browser tab when a page refuses to load.</div></section></main>
+        <main class="music-view hidden" id="musicView" role="tabpanel" aria-labelledby="musicTab" hidden><section class="music-shell youtube-shell">
+      <div class="youtube-topbar"><div class="youtube-brand"><span class="youtube-brand-mark">▶</span><div><strong>SAMI Music</strong><small>YouTube search</small></div></div><form class="youtube-searchbar" id="youtubeSearchForm"><input id="youtubeSearchQuery" type="search" placeholder="Search songs, artists, or albums" aria-label="Search YouTube for music"><button id="youtubeSearch" type="submit" aria-label="Search">⌕</button></form></div>
+      <details class="youtube-api-settings"><summary>Search setup · YouTube API key</summary><div class="youtube-key-row"><input id="youtubeApiKey" type="password" autocomplete="off" placeholder="YouTube Data API key" aria-label="YouTube Data API key"></div><div class="side-help">Enable YouTube Data API v3 and restrict this key to that API in <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud</a>. The key is saved only in this browser.</div></details>
+      <div class="youtube-page-heading"><div><h1>Search results</h1><p id="youtubeStatus" aria-live="polite">Find music and play it inside SAMI.</p></div></div>
+      <div class="youtube-content"><section class="youtube-search-results" id="youtubeResults" aria-live="polite" aria-label="YouTube search results"></section><aside class="youtube-player-panel"><div class="youtube-player-bar"><span class="music-current" id="youtubeNowPlaying">Nothing selected</span><button class="hidden" id="youtubeFullscreen" type="button">⛶ Fullscreen</button></div><div class="youtube-art"><img id="youtubeThumbnail" class="hidden" alt="Selected video thumbnail"><div id="youtubeTitle" class="music-current"></div></div><div class="youtube-player-wrap" id="youtubePlayerWrap"></div><div class="music-player-idle" id="musicPlayerEmpty"><span>♫</span><strong>Choose a result to start listening</strong><small>Your video plays here in SAMI</small></div><details class="youtube-link-entry"><summary>Play a YouTube video or playlist link</summary><input id="youtubeUrl" placeholder="Paste a video or playlist link…" aria-label="YouTube video or playlist link"><button class="btn" id="loadYoutube" type="button">Play link in SAMI</button></details><div class="side-help">Full playback depends on video availability and embedding permissions. Use the YouTube controls inside the player.</div></aside></div>
+    </section></main>
+    <main class="feature-view hidden" id="toolsView" role="tabpanel" aria-labelledby="toolsTab" hidden><section class="feature-shell"><h1>⚒ SAMI Tools</h1><p>Quick calculations, prompt templates, chat search, and conversation actions.</p><div class="feature-grid">
+      <div class="side-card"><div class="side-title">Quick calculator</div><input id="calcInput" placeholder="e.g. sqrt(81) + 2^3" aria-label="Math expression"><div class="tool-buttons" style="margin-top:8px"><button class="btn primary" id="calculate">Calculate</button><button class="btn" id="insertCalc">Insert result</button></div><div class="side-help" id="calcResult">Supports + − × ÷ powers, parentheses, pi, e, sqrt, sin, cos, tan, log, ln.</div></div>
+      <div class="side-card"><div class="side-title">Find in chat</div><input id="searchChat" placeholder="Search messages…" aria-label="Search messages"><div class="side-help">Matching messages stay visible as you type.</div></div>
+      <div class="side-card"><div class="side-title">Conversation controls</div><div class="tool-buttons"><button class="btn primary" id="screenSolve" style="grid-column:1/-1">◉ Share tab &amp; solve</button><button class="btn" id="exportChat">⇩ Export text</button><button class="btn" id="copyLast">▣ Copy reply</button><button class="btn" id="regenerate">↻ Regenerate</button><button class="btn" id="clearChat">⌫ Clear chat</button><button class="btn" id="focusPrompt">⌕ Focus input</button></div><div class="side-help">Screen solve reads one shared tab snapshot. Chat actions apply to the current conversation.</div></div>
+      <div class="side-card"><div class="side-title">Prompt lab</div><div class="quick-list"><button class="suggestion prompt-template" data-prompt="Review this code for bugs, security issues, and readability. Explain each finding, then show a corrected version:&#10;&#10;">🧪 Code review</button><button class="suggestion prompt-template" data-prompt="Teach me this math problem step by step. Show the method, explain why each step works, and check the answer:&#10;&#10;">📐 Step-by-step math</button><button class="suggestion prompt-template" data-prompt="Create a complete small project for me. First state assumptions, then show the file tree, full code for every file, setup steps, and how to run it. Project idea:&#10;&#10;">🛠️ Build a project</button><button class="suggestion prompt-template" data-prompt="Quiz me on this topic one question at a time. Wait for my answer before revealing the solution. Topic:&#10;&#10;">🎓 Quiz me</button></div></div>
+      <div class="side-card"><div class="side-title">Conversation stats</div><div class="stats"><span>Messages</span><strong id="messageCount">0</strong></div><div class="stats" style="margin-top:7px"><span>Words in chat</span><strong id="wordCount">0</strong></div><div class="side-help">Chats auto-save in this browser. Use the Library tab for named saves.</div></div>
+    </div></section></main>
+    <main class="feature-view hidden" id="libraryView" role="tabpanel" aria-labelledby="libraryTab" hidden><section class="feature-shell"><h1>▤ SAMI Library</h1><p>Keep named chat snapshots and personal notes in this browser.</p><div class="feature-grid">
+      <div class="side-card"><div class="side-title">Saved conversations</div><div class="side-help">Save a named copy of this chat, restore a previous copy, or move conversations as JSON.</div><div class="tool-buttons" style="margin-top:10px"><button class="btn primary" id="saveChat">＋ Save current chat</button><button class="btn" id="loadChat">↻ Load saved</button><button class="btn" id="importChat">⇧ Import JSON</button><button class="btn" id="exportJson">⇩ Export JSON</button></div><input class="hidden" type="file" id="importFile" accept="application/json,.json"><div class="side-help" id="libraryStatus" aria-live="polite">Up to 30 named saves are kept in local browser storage.</div><div class="saved-chat-list" id="savedChatList"></div></div>
+      <div class="side-card"><div class="side-title">Private scratchpad</div><textarea id="libraryNotes" class="library-notes" placeholder="Keep ideas, snippets, TODOs, or prompts here…" aria-label="Private scratchpad notes"></textarea><div class="tool-buttons" style="margin-top:8px"><button class="btn" id="exportNotes">⇩ Download notes</button><button class="btn" id="clearNotes">⌫ Clear notes</button></div><div class="side-help" id="notesStatus">Autosaves locally in this browser.</div></div>
+      <div class="side-card wide-card"><div class="side-title">Local storage guide</div><div class="side-help">Chat history, named saves, settings, music key, and scratchpad stay in this browser profile. Export JSON or download notes for backups or moving to another browser.</div></div>
+    </div></section></main>
+    <main class="feature-view hidden" id="settingsView" role="tabpanel" aria-labelledby="settingsTab" hidden><section class="feature-shell"><h1>⚙ SAMI Settings</h1><p>Personalize the assistant, tune local performance, and shape the workspace. Preferences save in this browser.</p><div class="feature-grid">
+      <div class="side-card"><div class="side-title">Model and speed</div><label class="side-title" for="speedMode">Performance mode</label><select id="speedMode" aria-label="Performance mode"><option value="eco">Low-end · fastest</option><option value="balanced" selected>Balanced</option><option value="detailed">Detailed · slower</option></select><div class="side-help" id="speedHelp">Balanced replies with moderate history.</div><label class="side-title" for="modelMode" style="display:block;margin-top:12px">AI model</label><select id="modelMode" aria-label="AI model"><option value="onnx-community/Qwen2.5-0.5B-Instruct">Compact · fastest (0.5B)</option><option value="onnx-community/Qwen2.5-1.5B-Instruct">Smarter general (1.5B)</option><option value="onnx-community/Qwen2.5-Coder-3B-Instruct">Coding specialist (3B)</option></select><div class="side-help" id="modelHelp">Bigger models need more memory and take longer to download. The choice is locked after loading.</div><div class="side-help" id="cpuHelp">CPU settings will appear when you load the model.</div></div>
+      <div class="side-card"><div class="side-title">Assistant personality</div><label class="side-title" for="styleMode">Response style</label><select id="styleMode" aria-label="Assistant style"><option value="friendly">Friendly helper</option><option value="tutor">Patient tutor</option><option value="coder">Coding partner</option><option value="creative">Creative writer</option></select><label class="side-title" for="expertMode" style="display:block;margin-top:12px">Expert focus</label><select id="expertMode" aria-label="Expert focus"><option value="general">General assistant</option><option value="coding">Coding expert</option><option value="math">Math tutor</option><option value="science">Science coach</option><option value="study">Study coach</option></select><div class="side-help" id="expertHelp">Choose a specialist response approach. The compact model still has limits.</div></div>
+      <div class="side-card"><div class="side-title">Custom instructions</div><textarea id="customInstructions" placeholder="Preferred language, skill level, answer format, topics to focus on…" aria-label="Custom assistant instructions"></textarea><div class="side-help">Added to SAMI's local system prompt and saved automatically.</div></div>
+      <div class="side-card"><div class="side-title">Color and theme</div><label class="setting-row"><span>Color theme</span><select id="themeChoice"><option value="default">SAMI charcoal</option><option value="forest">Forest</option><option value="ocean">Ocean</option><option value="violet">Violet</option></select></label><label class="setting-row"><span>Accent color</span><input id="accentChoice" type="color" value="#b5f36b" aria-label="Accent color"></label><label class="setting-row"><span>Background dim</span><input id="veilChoice" type="range" min="35" max="92" value="79"><output id="veilValue">79%</output></label></div>
+      <div class="side-card"><div class="side-title">Layout and motion</div><label class="setting-row"><span>Text size</span><input id="textScale" type="range" min="90" max="120" value="100"><output id="textScaleValue">100%</output></label><label class="setting-row"><span>Message width</span><input id="messageWidth" type="range" min="600" max="1100" value="780"><output id="messageWidthValue">780px</output></label><label class="setting-row"><span>Corner roundness</span><input id="roundness" type="range" min="8" max="26" value="14"><output id="roundnessValue">14px</output></label><label class="setting-row toggle-row"><input id="compactMode" type="checkbox"><span>Compact cards and spacing</span></label><label class="setting-row toggle-row"><input id="motionMode" type="checkbox" checked><span>Animated interface</span></label><label class="setting-row toggle-row"><input id="introMode" type="checkbox" checked><span>Show animated intro on startup</span></label></div>
+      <div class="side-card"><div class="side-title">Chat behavior</div><label class="setting-row toggle-row"><input id="enterSendMode" type="checkbox" checked><span>Enter sends (Shift+Enter adds a line)</span></label><label class="setting-row toggle-row"><input id="autoScrollMode" type="checkbox" checked><span>Auto-scroll to latest reply</span></label><div class="setting-note">Settings apply immediately and remain saved on this device.</div><button class="btn" id="resetSettings" style="margin-top:12px">Reset appearance and preferences</button></div>
+    </div></section></main>
+  </div>
+  <script type="module">
+    import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+    // Cap at four CPU threads; WebAssembly threading needs the isolated local server below.
+    const CPU_THREADS = Math.max(1, Math.min(4, navigator.hardwareConcurrency || 4));
+    env.backends.onnx.wasm.numThreads = CPU_THREADS;
+    env.backends.onnx.wasm.proxy = true;
+    const modes = {
+      eco: { tokens: 96, turns: 2, help: "Short answers and less history for slower computers." },
+      balanced: { tokens: 192, turns: 5, help: "Balanced replies with moderate history." },
+      detailed: { tokens: 320, turns: 8, help: "Longer replies; may take more time and memory." }
+    };
+    const styles = {
+      friendly: "You are a friendly, helpful assistant. Be clear, encouraging, and concise.",
+      tutor: "You are a patient tutor. Explain ideas step by step, use simple language, and ask a short check-in question when useful.",
+      coder: "You are a practical coding partner. Explain code clearly, use small examples, and point out important errors.",
+      creative: "You are a creative writing partner. Offer imaginative ideas and lively, original writing while following the user's direction."
+    };
+    const expertise = {
+      general: "Answer accurately and state uncertainty when needed.",
+      coding: "Act as a senior software engineer and patient programming tutor. Clarify assumptions, identify language and version, reason about edge cases, security, performance, and maintainability. For code requests provide runnable, complete examples, explain how to run them, and include tests or sample input/output when useful. Never claim code was executed unless it was.",
+      math: "Act as a rigorous mathematics tutor. Show a clear step-by-step derivation, name the rules used, keep exact forms when useful, check the result by substitution or an independent method, and flag ambiguity. Do not skip algebra steps.",
+      science: "Act as a careful science tutor. Explain mechanisms and units, distinguish established facts from hypotheses, show calculations with units, and state assumptions and uncertainty.",
+      study: "Act as an evidence-minded study coach. Break material into small steps, use retrieval practice and examples, ask one focused check question when helpful, and adapt to the learner's level."
+    };
+    const $ = id => document.getElementById(id);
+    const appTabs=["chat","browser","music","tools","library","settings"];
+    function showAppTab(name,remember=true) {
+      if(!appTabs.includes(name)) name="chat";
+      for(const tab of appTabs) {
+        const active=tab===name, panel=$(tab+"View"), button=$(tab+"Tab");
+        panel.hidden=!active; panel.classList.toggle("hidden",!active); button.setAttribute("aria-selected",String(active)); button.tabIndex=active?0:-1;
+      }
+      if(remember) { try { localStorage.setItem("sami-active-tab",name); } catch {} }
+    }
+    for(const [index,tab] of appTabs.entries()) {
+      $(tab+"Tab").addEventListener("click",()=>showAppTab(tab));
+      $(tab+"Tab").addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();const next=event.key==="Home"?0:event.key==="End"?appTabs.length-1:(index+(event.key==="ArrowRight"?1:-1)+appTabs.length)%appTabs.length;showAppTab(appTabs[next]);$(appTabs[next]+"Tab").focus();});
+    }
+    function readSettings() { try { return JSON.parse(localStorage.getItem("sami-settings-v1")||"{}"); } catch { return {}; } }
+    function saveSettings() {
+      const value={theme:$("themeChoice").value,accent:$("accentChoice").value,veil:$("veilChoice").value,textScale:$("textScale").value,messageWidth:$("messageWidth").value,roundness:$("roundness").value,compact:$("compactMode").checked,motion:$("motionMode").checked,intro:$("introMode").checked,enterSend:$("enterSendMode").checked,autoScroll:$("autoScrollMode").checked,speed:$("speedMode").value,model:$("modelMode").value,style:$("styleMode").value,expert:$("expertMode").value};
+      try { localStorage.setItem("sami-settings-v1",JSON.stringify(value)); } catch {}
+      applySettings(value);
+    }
+    function applySettings(value=readSettings()) {
+      const set=(id,v)=>{ if(v!==undefined&&$(id)) $(id).value=v; };
+      const check=(id,v)=>{ if(v!==undefined&&$(id)) $(id).checked=!!v; };
+      set("themeChoice",value.theme||"default"); set("accentChoice",value.accent||"#b5f36b"); set("veilChoice",value.veil??79); set("textScale",value.textScale??100); set("messageWidth",value.messageWidth??780); set("roundness",value.roundness??14);
+      set("speedMode",value.speed||"balanced"); set("modelMode",value.model||"onnx-community/Qwen2.5-0.5B-Instruct"); set("styleMode",value.style||"friendly"); set("expertMode",value.expert||"general");
+      check("compactMode",value.compact??false); check("motionMode",value.motion??true); check("introMode",value.intro??true); check("enterSendMode",value.enterSend??true); check("autoScrollMode",value.autoScroll??true);
+      document.body.classList.remove("theme-forest","theme-ocean","theme-violet"); if(value.theme&&value.theme!=="default") document.body.classList.add("theme-"+value.theme);
+      document.body.style.setProperty("--accent",value.accent||"#b5f36b"); document.body.style.setProperty("--veil",String((Number(value.veil??79)/100).toFixed(2)));
+      document.documentElement.style.setProperty("--ui-radius",`${Number(value.roundness??14)}px`); document.documentElement.style.setProperty("--message-width",`${Number(value.messageWidth??780)}px`);
+      $("chatView").parentElement.parentElement.style.fontSize=`${Number(value.textScale??100)}%`; document.body.classList.toggle("compact-ui",!!value.compact); document.body.classList.toggle("motion-off",value.motion===false);
+      $("veilValue").textContent=`${value.veil??79}%`; $("textScaleValue").textContent=`${value.textScale??100}%`; $("messageWidthValue").textContent=`${value.messageWidth??780}px`; $("roundnessValue").textContent=`${value.roundness??14}px`;
+      if(value.intro===false) $("introSplash").classList.add("hidden");
+    }
+    for(const id of ["themeChoice","accentChoice","veilChoice","textScale","messageWidth","roundness","compactMode","motionMode","introMode","enterSendMode","autoScrollMode","speedMode","modelMode","styleMode","expertMode"]) $(id).addEventListener("input",saveSettings);
+    for(const id of ["themeChoice","speedMode","modelMode","styleMode","expertMode"]) $(id).addEventListener("change",saveSettings);
+    $("resetSettings").addEventListener("click",()=>{ try { localStorage.removeItem("sami-settings-v1"); } catch {} applySettings({}); $("progress").textContent="Appearance and preferences reset to defaults."; });
+    applySettings();
+    try { showAppTab(localStorage.getItem("sami-active-tab")||"chat",false); } catch { showAppTab("chat",false); }
+    const browserFrame=$("browserFrame"),browserAddress=$("browserAddress");
+    browserFrame.setAttribute("credentialless",""); browserFrame.credentialless=true;
+    let browserHistory=[],browserIndex=-1,browserCurrentUrl="",browserLastQuery="",browserShowingResults=false,browserOpenedFromSearch=false;
+    function updateBrowserButtons(){ $("browserBack").disabled=browserOpenedFromSearch?false:browserIndex<=0; $("browserForward").disabled=browserIndex<0||browserIndex>=browserHistory.length-1; $("browserOpenOutside").disabled=!browserCurrentUrl; $("browserBookmark").disabled=!browserCurrentUrl; }
+    function normalizeBrowserAddress(raw){
+      const value=raw.trim(); if(!value) throw Error("Enter a website address.");
+      let destination;
+      if(/^https?:\/\//i.test(value)) destination=new URL(value);
+      else if(!/\s/.test(value)&&(/[.]/.test(value)||/^localhost(?::\d+)?(?:\/|$)/i.test(value))) destination=new URL(/^localhost/i.test(value)?`http://${value}`:`https://${value}`);
+      else throw Error("Enter an address such as example.com, or use the Browser search field for search phrases.");
+      if(!["http:","https:"].includes(destination.protocol)) throw Error("Only http and https web addresses are supported.");
+      return destination.href;
+    }
+    function navigateBrowser(raw,addHistory=true){
+      try{
+        const url=normalizeBrowserAddress(raw),parsedUrl=new URL(url),host=parsedUrl.hostname.toLowerCase().replace(/^www\./,""); browserCurrentUrl=url; browserAddress.value=url;
+        $("browserResults").hidden=true; browserShowingResults=false;
+        if(addHistory){browserHistory=browserHistory.slice(0,browserIndex+1);browserHistory.push(url);if(browserHistory.length>60)browserHistory.shift();browserIndex=browserHistory.length-1;}
+        const youtube=["youtube.com","m.youtube.com","music.youtube.com","youtu.be"].includes(host),blocked=youtube||["duckduckgo.com","google.com"].includes(host);
+        if(blocked){
+          browserFrame.src="about:blank";$("browserFrameWrap").classList.add("hidden");$("browserBlocked").classList.remove("hidden");
+          $("browserBlockedTitle").textContent=youtube?"YouTube blocks its full site inside SAMI":"This search site blocks embedded viewing";
+          $("browserBlockedText").textContent=youtube?"Use SAMI Music to search and play YouTube videos inside SAMI, or open YouTube in your regular browser.":"SAMI can show search results in this tab. Type search words above, or open this site in your regular browser.";
+          $("browserUseMusic").classList.toggle("hidden",!youtube);$("browserStatus").textContent=`${parsedUrl.hostname} does not allow its full website to be embedded here.`;
+        }else{
+          $("browserBlocked").classList.add("hidden");$("browserFrameWrap").classList.remove("hidden");browserFrame.src=url;
+          $("browserStatus").textContent=`Loading ${parsedUrl.hostname} in SAMI. If it is blank or blocked, choose Open outside.`;
+        }
+        updateBrowserButtons();
+      }catch(error){$("browserStatus").textContent=error.message||"That address could not be opened.";}
+    }
+    async function searchBrowser(raw){
+      const query=raw.trim(); if(!query){$("browserStatus").textContent="Enter a search phrase or website address.";return;}
+      browserLastQuery=query; browserShowingResults=true;browserOpenedFromSearch=false;browserCurrentUrl="";
+      $("browserAddress").value=query;$("browserResults").hidden=false;$("browserResults").replaceChildren();$("browserFrameWrap").classList.add("hidden");$("browserBlocked").classList.add("hidden");$("browserStatus").textContent="Searching the web…";updateBrowserButtons();
+      try{
+        const response=await fetch("/browser-search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query}),cache:"no-store"});
+        const contentType=response.headers.get("content-type")||"";if(!contentType.includes("application/json"))throw Error("This SAMI server is out of date. Close it, run START CHATBOT.bat from the updated folder, then reload SAMI.");
+        const data=await response.json();if(!response.ok)throw Error(data.error||"Web search failed.");
+        if(!data.results?.length){$("browserStatus").textContent=`No results found for “${query}”. Try different words.`;return;}
+        for(const item of data.results){
+          const card=document.createElement("article");card.className="browser-result";
+          const title=document.createElement("button");title.type="button";title.className="browser-result-title";title.textContent=item.title;title.addEventListener("click",()=>{browserOpenedFromSearch=true;navigateBrowser(item.url);});
+          const address=document.createElement("span");address.className="browser-result-url";try{address.textContent=new URL(item.url).hostname+new URL(item.url).pathname;}catch{address.textContent=item.url;}
+          const snippet=document.createElement("p");snippet.className="browser-result-snippet";snippet.textContent=item.snippet||"";
+          const actions=document.createElement("div");actions.className="browser-result-actions";const open=document.createElement("button");open.type="button";open.className="btn primary";open.textContent="Open in SAMI";open.addEventListener("click",()=>{browserOpenedFromSearch=true;navigateBrowser(item.url);});
+          const outside=document.createElement("button");outside.type="button";outside.className="btn";outside.textContent="Open outside";outside.addEventListener("click",()=>window.open(item.url,"_blank","noopener,noreferrer"));
+          actions.append(open,outside);card.append(title,address,snippet,actions);$("browserResults").append(card);
+        }
+        $("browserStatus").textContent=`${data.results.length} results for “${query}”. Choose a result to view it in SAMI.`;
+      }catch(error){$("browserResults").hidden=true;$("browserStatus").textContent=error instanceof TypeError?"Couldn't reach SAMI's local search service. Keep START CHATBOT.bat open and reload http://localhost:8010/local-chat.html.":(error.message||"Web search failed.");}
+    }
+    function readBrowserBookmarks(){try{return JSON.parse(localStorage.getItem("sami-browser-bookmarks")||"[]");}catch{return [];}}
+    function renderBrowserBookmarks(){
+      const bar=$("browserBookmarks");bar.replaceChildren();
+      for(const [index,item] of readBrowserBookmarks().entries()){
+        const open=document.createElement("button");open.type="button";open.className="browser-bookmark-chip";open.textContent=item.title||item.url;open.title=item.url;open.addEventListener("click",()=>{browserOpenedFromSearch=false;navigateBrowser(item.url);});
+        const remove=document.createElement("button");remove.type="button";remove.className="browser-bookmark-chip remove";remove.textContent="×";remove.title=`Remove ${item.title||item.url}`;remove.addEventListener("click",()=>{const list=readBrowserBookmarks();list.splice(index,1);localStorage.setItem("sami-browser-bookmarks",JSON.stringify(list));renderBrowserBookmarks();});
+        bar.append(open,remove);
+      }
+      if(!bar.childElementCount){const note=document.createElement("span");note.className="browser-note";note.textContent="Saved links will appear here.";bar.append(note);}
+    }
+    $("browserForm").addEventListener("submit",event=>{event.preventDefault();const value=browserAddress.value.trim();if(/^https?:\/\//i.test(value)||/^localhost(?::\d+)?(?:\/|$)/i.test(value)||(/^\S+$/.test(value)&&/^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:\/\S*)?$/i.test(value))){browserOpenedFromSearch=false;navigateBrowser(value);}else searchBrowser(value);});
+    $("browserBack").addEventListener("click",()=>{if(browserOpenedFromSearch&&browserLastQuery){browserOpenedFromSearch=false;browserIndex--;browserShowingResults=true;browserCurrentUrl="";browserAddress.value=browserLastQuery;$("browserResults").hidden=false;$("browserFrameWrap").classList.add("hidden");$("browserBlocked").classList.add("hidden");$("browserStatus").textContent=`Search results for “${browserLastQuery}”.`;updateBrowserButtons();return;}if(browserIndex>0){browserIndex--;browserCurrentUrl=browserHistory[browserIndex];browserOpenedFromSearch=false;navigateBrowser(browserCurrentUrl,false);}});
+    $("browserForward").addEventListener("click",()=>{if(browserIndex<browserHistory.length-1){browserIndex++;browserCurrentUrl=browserHistory[browserIndex];browserOpenedFromSearch=false;browserShowingResults=false;navigateBrowser(browserCurrentUrl,false);}});
+    $("browserReload").addEventListener("click",()=>{if(browserCurrentUrl)navigateBrowser(browserCurrentUrl,false);});
+    $("browserHome").addEventListener("click",()=>{browserCurrentUrl="";browserShowingResults=false;browserOpenedFromSearch=false;browserAddress.value="";browserFrame.src="about:blank";$("browserResults").hidden=true;$("browserFrameWrap").classList.add("hidden");$("browserBlocked").classList.add("hidden");$("browserStatus").textContent="Type a search phrase or website address above.";updateBrowserButtons();browserAddress.focus();});
+    $("browserOpenOutside").addEventListener("click",()=>{if(browserCurrentUrl)window.open(browserCurrentUrl,"_blank","noopener,noreferrer");});
+    $("browserBlockedOpen").addEventListener("click",()=>{if(browserCurrentUrl)window.open(browserCurrentUrl,"_blank","noopener,noreferrer");});
+    $("browserSearchInstead").addEventListener("click",()=>$("browserHome").click());
+    $("browserUseMusic").addEventListener("click",()=>{const source=youtubeLinkIds(browserCurrentUrl);showAppTab("music");if(source){$("youtubeUrl").value=browserCurrentUrl;$("loadYoutube").click();}else{$("youtubeSearchQuery").focus();$("youtubeStatus").textContent="Search for a song or artist here, or enter a YouTube video/playlist link.";}});
+    $("browserBookmark").addEventListener("click",()=>{if(!browserCurrentUrl)return;const list=readBrowserBookmarks();if(list.some(item=>item.url===browserCurrentUrl)){$("browserStatus").textContent="That page is already in your bookmarks.";return;}const url=new URL(browserCurrentUrl);list.unshift({title:url.hostname,url:browserCurrentUrl});localStorage.setItem("sami-browser-bookmarks",JSON.stringify(list.slice(0,40)));renderBrowserBookmarks();$("browserStatus").textContent=`Saved ${url.hostname} to your bookmarks.`;});
+    renderBrowserBookmarks();updateBrowserButtons();
+    const messages = $("messages"), welcome = $("welcome"), promptBox = $("prompt"), sendBtn = $("sendBtn");
+    let generator = null, history = [], busy = false, lastAnswer = "", lastUserPrompt = "";
+
+    function setStatus(text) { $("status").textContent = text; }
+    function updateClock() {
+      const now = new Date();
+      $("clock").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      $("clockDate").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+    }
+    function updateCount() {
+      $("messageCount").textContent = history.length;
+      $("wordCount").textContent = history.reduce((n, item) => n + item.content.trim().split(/\s+/).filter(Boolean).length, 0);
+      try { localStorage.setItem("sami-chat-history", JSON.stringify(history)); } catch {}
+    }
+    function renderText(target, text) {
+      target.replaceChildren();
+      const blocks = String(text).split(/```([\w#+.-]*)\n([\s\S]*?)```/g);
+      for (let i = 0; i < blocks.length;) {
+        if (i % 3 === 0) {
+          const part = blocks[i++];
+          part.split(/\n/).forEach(line => {
+            if (!line.trim()) return;
+            const h = line.match(/^(#{1,3})\s+(.+)/), li = line.match(/^\s*[-*]\s+(.+)/), ol = line.match(/^\s*\d+[.)]\s+(.+)/);
+            const el = document.createElement(h ? `h${h[1].length}` : (li || ol) ? "div" : "p");
+            el.textContent = (h || li || ol)?.[2] || line;
+            if (li || ol) el.prepend(document.createTextNode(li ? "• " : "‣ "));
+            target.append(el);
+          });
+        } else {
+          const language = blocks[i++], code = blocks[i++];
+          const wrap = document.createElement("div"); wrap.className = "code-block";
+          const bar = document.createElement("div"); bar.className = "code-head";
+          const label = document.createElement("span"); label.textContent = language || "Code";
+          const copy = document.createElement("button"); copy.type = "button"; copy.textContent = "Copy code";
+          copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(code); copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy code", 1200); } catch { copy.textContent = "Clipboard unavailable"; } });
+          bar.append(label, copy); const pre = document.createElement("pre"), codeEl = document.createElement("code"); codeEl.textContent = code.replace(/\n$/, ""); pre.append(codeEl); wrap.append(bar, pre); target.append(wrap);
+        }
+      }
+      target.querySelectorAll("p").forEach(p => {
+        const raw = p.textContent, parts = raw.split(/(`[^`]+`)/g); p.replaceChildren();
+        parts.forEach(part => { if (part.startsWith("`") && part.endsWith("`")) { const c = document.createElement("code"); c.textContent = part.slice(1,-1); p.append(c); } else p.append(document.createTextNode(part)); });
+      });
+    }
+    function clearConversation() {
+      history = []; lastAnswer = ""; lastUserPrompt = ""; messages.querySelectorAll(".message").forEach(row => row.remove());
+      welcome.classList.remove("hidden"); updateCount(); $("progress").textContent = ""; promptBox.focus();
+    }
+    function addMessage(role, text, error = false) {
+      welcome.classList.add("hidden");
+      const row = document.createElement("div"); row.className = "message " + role;
+      const avatar = document.createElement("div"); avatar.className = "avatar"; avatar.textContent = role === "user" ? "Y" : "✳";
+      const bubble = document.createElement("div"); bubble.className = "bubble" + (error ? " error" : "");
+      if (role === "assistant" && !error && text !== "Thinking…") renderText(bubble, text); else bubble.textContent = text;
+      row.append(avatar, bubble); messages.append(row); if($("autoScrollMode")?.checked!==false) messages.scrollTop = messages.scrollHeight; return row;
+    }
+    async function loadModel() {
+      if (generator || busy) return;
+      const selectedModel = $("modelMode").value, modelThreads = selectedModel.includes("Coder") ? 1 : CPU_THREADS;
+      env.backends.onnx.wasm.numThreads = modelThreads;
+      busy = true; $("loadModel").disabled = true; setStatus(`Loading CPU model · up to ${modelThreads} threads`);
+      $("cpuHelp").textContent = window.crossOriginIsolated
+        ? `CPU acceleration ready · ${modelThreads} threads · model runs in a worker.`
+        : `Requested ${modelThreads} threads, but this page is not cross-origin isolated, so the browser may use one. Start run-local-chat.py for multi-core mode.`;
+      $("progress").textContent = "Downloading the model for the first time. Keep this tab open…";
+      try {
+        generator = await pipeline("text-generation", selectedModel, {
+          dtype: "q4",
+          progress_callback: info => {
+            const name = info.file || info.name || "model file";
+            const percent = Number.isFinite(info.progress) ? ` ${Math.round(info.progress)}%` : "";
+            $("progress").textContent = `Downloading ${name}${percent}…`;
+          }
+        });
+        $("modelMode").disabled = true;
+        const shortModel = selectedModel.includes("Coder") ? "Coder 3B" : selectedModel.includes("1.5B") ? "Qwen 1.5B" : "Qwen 0.5B";
+        setStatus(window.crossOriginIsolated ? `Ready · ${shortModel} · ${modelThreads} threads` : `Ready · ${shortModel} · CPU fallback`); $("progress").textContent = "Model ready. Your messages are processed by this browser.";
+        promptBox.disabled = false; sendBtn.disabled = false; promptBox.focus();
+      } catch (err) {
+        generator = null; $("modelMode").disabled = false; setStatus("Model didn't load");
+        $("progress").textContent = "";
+        const detail=err?.message||String(err),largeModelFailure=selectedModel.includes("Coder")&&/aborted|out of memory|memory access|wasm/i.test(detail);
+        const failure=addMessage("assistant",largeModelFailure
+          ? `The Qwen Coder 3B model failed while loading (${detail}). “Detailed” only controls reply length after loading, so it did not cause this. This browser error is often caused by not having enough free memory for the 3B model. Close other tabs or apps and retry; the model is configured to use one CPU thread. If it still fails, use Qwen 1.5B or 0.5B.`
+          : "Couldn't load the local CPU model: " + detail + "\nCheck your internet connection for the first download, then try again.",true);
+        if(largeModelFailure){const retry=document.createElement("button");retry.type="button";retry.className="btn primary model-retry";retry.textContent="Load Qwen 1.5B instead";retry.addEventListener("click",()=>{$("modelMode").value="onnx-community/Qwen2.5-1.5B-Instruct";$("modelMode").dispatchEvent(new Event("input",{bubbles:true}));loadModel();});failure.querySelector(".bubble").append(document.createElement("br"),retry);}
+      } finally { busy = false; $("loadModel").disabled = false; }
+    }
+    async function send() {
+      const text = promptBox.value.trim(); if (!text || !generator || busy) return;
+      promptBox.value = ""; promptBox.style.height = "auto"; history.push({ role: "user", content: text }); updateCount();
+      addMessage("user", text); const waiting = addMessage("assistant", "Thinking…"); waiting.querySelector(".bubble").classList.add("thinking");
+      busy = true; sendBtn.disabled = true; $("progress").textContent = "";
+      try {
+        const mode = modes[$("speedMode").value] || modes.balanced;
+        const recentHistory = history.slice(-(mode.turns * 2 + 1));
+        const systemPrompt = [styles[$("styleMode").value] || styles.friendly, expertise[$("expertMode").value] || expertise.general,
+          "Use readable Markdown. Put code in fenced blocks with a language label. For important factual claims, do not invent sources. The user is interacting with a small local model; be transparent if a task exceeds your confidence.",
+          $("customInstructions")?.value.trim()].filter(Boolean).join("\n\n");
+        const result = await generator(
+          [{ role: "system", content: systemPrompt }, ...recentHistory],
+          { max_new_tokens: mode.tokens, temperature: 0.7, do_sample: true }
+        );
+        const generated = result?.[0]?.generated_text;
+        const answer = (Array.isArray(generated) ? generated.at(-1)?.content : generated)?.trim();
+        if (!answer) throw new Error("The model returned an empty reply.");
+        history.push({ role: "assistant", content: answer }); lastAnswer = answer; lastUserPrompt = text; updateCount(); waiting.remove(); addMessage("assistant", answer);
+      } catch (err) { history.pop(); updateCount(); waiting.remove(); addMessage("assistant", "Couldn't create a reply: " + (err?.message || String(err)), true); }
+      finally { busy = false; sendBtn.disabled = false; promptBox.focus(); }
+    }
+    async function shareTabAndSolve() {
+      if (!generator) { $("progress").textContent = "Load the local model first."; return; }
+      if (busy) { $("progress").textContent = "Wait for the current reply to finish first."; return; }
+      if (!navigator.mediaDevices?.getDisplayMedia) { addMessage("assistant", "This browser can't share a tab. Open this page in Chrome or Edge and try again.", true); return; }
+      let stream;
+      try {
+        $("screenSolve").disabled = true;
+        $("progress").textContent = "Choose the tab that shows the problem in the browser dialog…";
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 1 } }, audio: false });
+        const video = document.createElement("video"); video.muted = true; video.playsInline = true; video.srcObject = stream;
+        await video.play();
+        if (!video.videoWidth || !video.videoHeight) await new Promise(resolve => video.addEventListener("loadedmetadata", resolve, { once: true }));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const canvas = document.createElement("canvas"); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext("2d", { willReadFrequently: true }).drawImage(video, 0, 0, canvas.width, canvas.height);
+        stream.getTracks().forEach(track => track.stop()); stream = null; video.srcObject = null;
+
+        $("progress").textContent = "Reading the selected tab with OCR…";
+        const { createWorker } = await import("https://cdn.jsdelivr.net/npm/tesseract.js@6/dist/tesseract.esm.min.js");
+        const worker = await createWorker("eng", 1, { logger: info => {
+          if (info.status === "recognizing text" && Number.isFinite(info.progress)) $("progress").textContent = `Reading screen text… ${Math.round(info.progress * 100)}%`;
+        }});
+        let text;
+        try { ({ data: { text } } = await worker.recognize(canvas)); }
+        finally { await worker.terminate(); }
+        text = (text || "").trim();
+        if (!text) { $("progress").textContent = "I couldn't read text in that tab. Try zooming in or sharing a clearer tab."; return; }
+        const clipped = text.slice(0, 5000);
+        promptBox.value = "Read the problem from this browser tab and solve it step by step. If any text is unclear, say what you could not read.\n\nText read from the tab:\n" + clipped;
+        $("progress").textContent = "Screen text captured. Solving locally…";
+        await send();
+      } catch (err) {
+        const message = err?.name === "NotAllowedError" ? "Screen sharing was cancelled. Click the button again and choose the problem tab." : (err?.message || String(err));
+        $("progress").textContent = ""; addMessage("assistant", "Couldn't read the selected tab: " + message, true);
+      } finally {
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        $("screenSolve").disabled = false;
+      }
+    }
+    $("loadModel").addEventListener("click", loadModel);
+    $("screenSolve").addEventListener("click", shareTabAndSolve);
+    $("newChat").addEventListener("click", clearConversation);
+    $("clearChat").addEventListener("click", clearConversation);
+    $("focusPrompt").addEventListener("click", () => promptBox.focus());
+    $("speedMode").addEventListener("change", () => { const mode = modes[$("speedMode").value]; $("speedHelp").textContent = mode.help; });
+    $("expertMode").addEventListener("change", () => {
+      const notes = { general:"General-purpose answers.", coding:"For deeper programming help, choose the Coding Specialist model above before loading.", math:"Shows derivations and checks results; verify high-stakes calculations independently.", science:"Explains mechanisms, units, assumptions, and uncertainty.", study:"Uses short lessons, practice questions, and recall." };
+      $("expertHelp").textContent = notes[$("expertMode").value];
+    });
+    $("customInstructions").value = localStorage.getItem("sami-custom-instructions") || "";
+    $("customInstructions").addEventListener("input", () => { try { localStorage.setItem("sami-custom-instructions", $("customInstructions").value); } catch {} });
+
+    function youtubeLinkIds(input) {
+      try {
+        const url=new URL(input.trim()); if(url.protocol!=="https:") return null;
+        const host=url.hostname.toLowerCase().replace(/^www\./,"");
+        let videoId=null;
+        if(host==="youtu.be") videoId=url.pathname.split("/").filter(Boolean)[0]||null;
+        if(["youtube.com","m.youtube.com","music.youtube.com","youtube-nocookie.com"].includes(host)) {
+          videoId=url.searchParams.get("v")||url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||null;
+        }
+        const playlistId=url.searchParams.get("list");
+        const validVideo=videoId&&/^[A-Za-z0-9_-]{11}$/.test(videoId)?videoId:null;
+        const validPlaylist=playlistId&&/^[A-Za-z0-9_-]{10,80}$/.test(playlistId)?playlistId:null;
+        if(validVideo||validPlaylist) return {videoId:validVideo,playlistId:validPlaylist};
+      } catch {}
+      return null;
+    }
+    const youtubeKeyInput=$("youtubeApiKey");
+    youtubeKeyInput.value=localStorage.getItem("sami-youtube-api-key")||"";
+    youtubeKeyInput.addEventListener("input",()=>{ try { localStorage.setItem("sami-youtube-api-key",youtubeKeyInput.value.trim()); } catch {} });
+    async function searchYouTube() {
+      const query=$("youtubeSearchQuery").value.trim(), key=youtubeKeyInput.value.trim();
+      if(!query) { $("youtubeStatus").textContent="Enter a song, artist, or album to search."; return; }
+      if(!key) { $("youtubeStatus").textContent="Add a YouTube Data API key above to search. It is saved only in this browser."; youtubeKeyInput.focus(); return; }
+      const button=$("youtubeSearch"); button.disabled=true; $("youtubeResults").replaceChildren(); $("youtubeStatus").textContent="Searching YouTube…";
+      try {
+        const response=await fetch("/youtube-search",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,key}),cache:"no-store"});
+        const contentType=response.headers.get("content-type")||"";
+        if(!contentType.includes("application/json")) throw Error("The SAMI server returned a webpage instead of search data. Close the old server window, run START CHATBOT.bat from the updated SAMI folder, then reopen http://localhost:8010/local-chat.html.");
+        const data=await response.json(); if(!response.ok) throw Error(data.error||"YouTube search failed.");
+        if(!data.results?.length) { $("youtubeStatus").textContent="No embeddable videos found. Try a shorter or different search."; return; }
+        $("youtubeStatus").textContent=`${data.results.length} results. Select one to play it in SAMI.`;
+        for(const video of data.results) {
+          const row=document.createElement("div"); row.className="youtube-result";
+          const image=document.createElement("img"); image.alt=""; image.loading="lazy"; image.src=`/youtube-thumb?id=${encodeURIComponent(video.videoId)}`;
+          image.addEventListener("error",()=>image.classList.add("hidden"));
+          const info=document.createElement("div"); info.className="youtube-result-info";
+          const play=document.createElement("button"); play.type="button"; play.className="youtube-result-play"; play.textContent=video.title; play.title=video.title; play.addEventListener("click",()=>playYouTubeInSami({videoId:video.videoId,playlistId:null,title:video.title,channel:video.channel}));
+          const channel=document.createElement("div"); channel.className="youtube-result-channel"; channel.textContent=video.channel+(video.publishedAt?` · ${new Date(video.publishedAt).toLocaleDateString()}`:"");
+          info.append(play,channel);
+          if(video.description){const description=document.createElement("div");description.className="youtube-result-description";description.textContent=video.description;info.append(description);}
+          row.append(image,info); $("youtubeResults").append(row);
+        }
+      } catch(err) {
+        const isLocalPage=location.protocol==="http:"&&["localhost","127.0.0.1"].includes(location.hostname);
+        $("youtubeStatus").textContent=err instanceof TypeError
+          ? (isLocalPage?"Can't reach SAMI's local server. Keep START CHATBOT.bat open, then reload http://localhost:8010/local-chat.html and try again.":"Music search only works from SAMI's local server. Start START CHATBOT.bat, then open http://localhost:8010/local-chat.html in your browser.")
+          : (err.message||"YouTube search failed.");
+      }
+      finally { button.disabled=false; }
+    }
+    async function playYouTubeInSami(sourceOverride=null) {
+      const source=sourceOverride||youtubeLinkIds($("youtubeUrl").value);
+      if(!source) { $("youtubeStatus").textContent="Paste a valid YouTube video or playlist link."; return; }
+      const wrap=$("youtubePlayerWrap"); wrap.replaceChildren(); $("musicPlayerEmpty").classList.add("hidden");
+      const frame=document.createElement("iframe"); frame.title="YouTube song player"; frame.allow="autoplay; encrypted-media; picture-in-picture; web-share"; frame.allowFullscreen=true; frame.referrerPolicy="strict-origin-when-cross-origin"; frame.setAttribute("credentialless",""); frame.credentialless=true;
+      const playerUrl=new URL(source.playlistId?"https://www.youtube-nocookie.com/embed/videoseries":`https://www.youtube-nocookie.com/embed/${source.videoId}`);
+      if(source.playlistId) playerUrl.searchParams.set("list",source.playlistId);
+      playerUrl.searchParams.set("autoplay","1"); playerUrl.searchParams.set("controls","1"); playerUrl.searchParams.set("playsinline","1"); playerUrl.searchParams.set("rel","0"); frame.src=playerUrl.href;
+      wrap.append(frame); $("youtubeStatus").textContent="Loading YouTube playback in SAMI…"; $("youtubeTitle").textContent="";
+      $("youtubeNowPlaying").textContent=source.title||"YouTube video"; $("youtubeFullscreen").classList.remove("hidden");
+      const cover=$("youtubeThumbnail"); cover.classList.toggle("hidden",!source.videoId);
+      if(source.videoId) {
+        cover.src=`/youtube-thumb?id=${encodeURIComponent(source.videoId)}`;
+        try {
+          const response=await fetch(`/youtube-info?id=${encodeURIComponent(source.videoId)}`,{cache:"no-store"});
+          if(response.ok) { const data=await response.json(); $("youtubeTitle").textContent=data.title+(data.author?` · ${data.author}`:""); $("youtubeNowPlaying").textContent=data.title; }
+        } catch {}
+      }
+      $("youtubeStatus").textContent=source.playlistId?"Use the YouTube controls in SAMI to play through the playlist.":"Use the YouTube controls in SAMI to play the full video.";
+    }
+    $("youtubeSearchForm").addEventListener("submit",e=>{e.preventDefault();searchYouTube();});
+    $("youtubeSearchQuery").addEventListener("keydown",e=>{ if(e.key==="Enter") { e.preventDefault(); searchYouTube(); } });
+    $("loadYoutube").addEventListener("click",playYouTubeInSami);
+    $("youtubeUrl").addEventListener("keydown",e=>{ if(e.key==="Enter") { e.preventDefault(); playYouTubeInSami(); } });
+    $("youtubeThumbnail").addEventListener("error",e=>e.currentTarget.classList.add("hidden"));
+    $("youtubeFullscreen").addEventListener("click",async()=>{ try { if(document.fullscreenElement) await document.exitFullscreen(); else await $("youtubePlayerWrap").requestFullscreen(); } catch { $("youtubeStatus").textContent="Fullscreen isn't available in this browser window."; } });
+    document.addEventListener("fullscreenchange",()=>{ $("youtubeFullscreen").textContent=document.fullscreenElement?"⛶ Exit fullscreen":"⛶ Fullscreen"; });
+    $("skipIntro").addEventListener("click",()=>$("introSplash").classList.add("intro-hide"));
+
+    function calculateExpression(source) {
+      const input = source.trim().replace(/[×·]/g,"*").replace(/[÷]/g,"/").replace(/[−]/g,"-").replace(/π/gi,"pi");
+      const re = /\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:([eE][+-]?\d+))?|([a-zA-Z]+)|(.))/gy;
+      const tokens = []; let at = 0, m;
+      while (at < input.length) { re.lastIndex = at; m = re.exec(input); if (!m) throw Error("Could not read expression."); at = re.lastIndex; if (m[1] !== undefined) tokens.push(Number(m[1] + (m[2] || ""))); else if (m[3]) tokens.push(m[3].toLowerCase()); else if ("+-*/^(),".includes(m[4])) tokens.push(m[4]); else throw Error(`Unsupported character: ${m[4]}`); }
+      let i = 0; const peek = () => tokens[i]; const take = () => tokens[i++];
+      const expr = () => { let v = term(); while (peek()==="+" || peek()==="-") { const op=take(), b=term(); v=op==="+"?v+b:v-b; } return v; };
+      const term = () => { let v = unary(); while (["*","/"].includes(peek())) { const op=take(), b=unary(); v=op==="*"?v*b:v/b; } return v; };
+      const unary = () => { if (peek()==="+") { take(); return unary(); } if (peek()==="-") { take(); return -unary(); } return power(); };
+      const power = () => { let v=atom(); if (peek()==="^") { take(); v=Math.pow(v,unary()); } return v; };
+      const atom = () => {
+        const t=take();
+        if (typeof t==="number") return t;
+        if (t==="(") { const v=expr(); if (take()!==")") throw Error("Missing closing parenthesis."); return v; }
+        if (t==="pi") return Math.PI; if (t==="e") return Math.E;
+        if (typeof t==="string" && /^[a-z]+$/.test(t)) {
+          const funcs={sqrt:Math.sqrt,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,log:Math.log10,ln:Math.log,floor:Math.floor,ceil:Math.ceil,round:Math.round};
+          if (!(t in funcs)) throw Error(`Unknown function or value: ${t}`);
+          const arg=peek()==="(" ? (take(),expr()) : unary(); if (peek()===")") take(); return funcs[t](arg);
+        }
+        throw Error("Expected a number, function, or parenthesis.");
+      };
+      const value=expr(); if (i!==tokens.length) throw Error("Check the expression near the end."); if (!Number.isFinite(value)) throw Error("Result is not a finite real number."); return value;
+    }
+    let calculatorValue = null;
+    function runCalculator() { try { calculatorValue=calculateExpression($("calcInput").value); $("calcResult").textContent=`= ${Number(calculatorValue.toPrecision(12))}`; } catch(e) { calculatorValue=null; $("calcResult").textContent=`Check expression: ${e.message}`; } }
+    $("calculate").addEventListener("click", runCalculator);
+    $("calcInput").addEventListener("keydown", e => { if(e.key==="Enter") { e.preventDefault(); runCalculator(); } });
+    $("insertCalc").addEventListener("click", () => { if(calculatorValue===null) runCalculator(); if(calculatorValue!==null) { promptBox.value += (promptBox.value ? "\n" : "") + `Calculator result: ${calculatorValue}`; promptBox.dispatchEvent(new Event("input")); promptBox.focus(); } });
+    $("searchChat").addEventListener("input", () => { const q=$("searchChat").value.toLowerCase(); messages.querySelectorAll(".message").forEach(row => row.classList.toggle("hidden", q && !row.textContent.toLowerCase().includes(q))); });
+    $("regenerate").addEventListener("click", () => {
+      if(busy || !lastUserPrompt || !generator) { $("progress").textContent="Send a message first; then you can regenerate the last reply."; return; }
+      const rows=[...messages.querySelectorAll(".message")]; rows.slice(-2).forEach(row=>row.remove());
+      history.splice(-2,2); const retry=lastUserPrompt; lastAnswer=""; lastUserPrompt=""; updateCount(); promptBox.value=retry; send();
+    });
+    function readSavedChats(){try{return JSON.parse(localStorage.getItem("sami-saved-chats")||"[]");}catch{return [];}}
+    function restoreSavedChat(index){const list=readSavedChats(),item=list[index];if(!item)return;history=Array.isArray(item.history)?item.history:[];messages.querySelectorAll(".message").forEach(x=>x.remove());history.forEach(x=>addMessage(x.role,x.content));lastAnswer=[...history].reverse().find(x=>x.role==="assistant")?.content||"";lastUserPrompt=[...history].reverse().find(x=>x.role==="user")?.content||"";welcome.classList.toggle("hidden",history.length>0);updateCount();$("progress").textContent=`Loaded “${item.title}”.`;$("libraryStatus").textContent=`Loaded “${item.title}”.`;showAppTab("chat");}
+    function renderSavedChats(){const target=$("savedChatList"),list=readSavedChats();target.replaceChildren();if(!list.length){target.textContent="No named chats saved yet.";target.className="saved-chat-list side-help";return;}target.className="saved-chat-list";list.forEach((item,index)=>{const row=document.createElement("div");row.className="saved-chat-entry";const title=document.createElement("span");title.className="saved-chat-title";title.textContent=item.title||`Saved chat ${index+1}`;const load=document.createElement("button");load.className="btn";load.type="button";load.textContent="Load";load.addEventListener("click",()=>restoreSavedChat(index));const remove=document.createElement("button");remove.className="btn";remove.type="button";remove.textContent="Delete";remove.addEventListener("click",()=>{if(!confirm(`Delete saved chat “${item.title||"Saved chat"}”?`))return;const next=readSavedChats();next.splice(index,1);localStorage.setItem("sami-saved-chats",JSON.stringify(next));renderSavedChats();});row.append(title,load,remove);target.append(row);});}
+    renderSavedChats();
+    $("saveChat").addEventListener("click", () => {
+      if(!history.length) { $("progress").textContent="There is no chat to save yet."; return; }
+      const title=prompt("Name this saved chat:", history.find(x=>x.role==="user")?.content.slice(0,48) || "Saved chat"); if(!title) return;
+      try { const list=JSON.parse(localStorage.getItem("sami-saved-chats")||"[]"); list.unshift({title,updated:new Date().toISOString(),history}); localStorage.setItem("sami-saved-chats",JSON.stringify(list.slice(0,30))); $("progress").textContent=`Saved “${title}” in this browser.`; $("libraryStatus").textContent=`Saved “${title}” just now.`; renderSavedChats(); } catch { $("progress").textContent="Couldn't save this chat; browser storage may be full."; $("libraryStatus").textContent="Couldn't save this chat; browser storage may be full."; }
+    });
+    $("loadChat").addEventListener("click", () => {
+      try { const list=readSavedChats(); if(!list.length) { $("progress").textContent="No saved chats yet."; return; }
+        const choice=prompt("Enter a number to load:\n"+list.map((x,i)=>`${i+1}. ${x.title}`).join("\n")); const n=Number(choice)-1; if(!Number.isInteger(n)||!list[n]) return; restoreSavedChat(n);
+      } catch { $("progress").textContent="Saved chats could not be read."; }
+    });
+    $("exportJson").addEventListener("click", () => {
+      if(!history.length) { $("progress").textContent="There is no chat to export yet."; return; }
+      const blob=new Blob([JSON.stringify({format:"SAMI-chat",version:1,exported:new Date().toISOString(),history},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`sami-chat-${new Date().toISOString().slice(0,10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); $("progress").textContent="Chat JSON downloaded.";
+    });
+    $("importChat").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async e => {
+      const file=e.target.files?.[0]; if(!file) return;
+      try { const data=JSON.parse(await file.text()), imported=Array.isArray(data)?data:data.history; if(!Array.isArray(imported)||!imported.every(x=>["user","assistant"].includes(x.role)&&typeof x.content==="string")) throw Error("This file is not a valid SAMI transcript.");
+        history=imported; messages.querySelectorAll(".message").forEach(x=>x.remove()); history.forEach(x=>addMessage(x.role,x.content)); lastAnswer=[...history].reverse().find(x=>x.role==="assistant")?.content||""; lastUserPrompt=[...history].reverse().find(x=>x.role==="user")?.content||""; welcome.classList.toggle("hidden",history.length>0); updateCount(); $("progress").textContent="Chat imported.";
+      } catch(err) { $("progress").textContent=`Import failed: ${err.message}`; } finally { e.target.value=""; }
+    });
+    $("libraryNotes").value=localStorage.getItem("sami-library-notes")||"";
+    $("libraryNotes").addEventListener("input",()=>{try{localStorage.setItem("sami-library-notes",$("libraryNotes").value);$("notesStatus").textContent="Saved locally · "+new Date().toLocaleTimeString();}catch{$("notesStatus").textContent="Could not save notes; browser storage may be full.";}});
+    $("clearNotes").addEventListener("click",()=>{if(!confirm("Clear the private scratchpad notes saved in this browser?"))return;$("libraryNotes").value="";localStorage.removeItem("sami-library-notes");$("notesStatus").textContent="Scratchpad cleared.";});
+    $("exportNotes").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("libraryNotes").value],{type:"text/plain;charset=utf-8"}));a.download=`sami-notes-${new Date().toISOString().slice(0,10)}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$("notesStatus").textContent="Scratchpad downloaded as a text file.";});
+    $("exportChat").addEventListener("click", () => {
+      if (!history.length) { $("progress").textContent = "There are no messages to export yet."; return; }
+      const transcript = history.map(item => `${item.role === "user" ? "You" : "Assistant"}:\n${item.content}`).join("\n\n");
+      const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([transcript], { type: "text/plain;charset=utf-8" }));
+      link.download = `chat-${new Date().toISOString().slice(0, 10)}.txt`; link.click(); URL.revokeObjectURL(link.href);
+      $("progress").textContent = "Chat transcript downloaded.";
+    });
+    $("copyLast").addEventListener("click", async () => {
+      if (!lastAnswer) { $("progress").textContent = "There is no assistant reply to copy yet."; return; }
+      try { await navigator.clipboard.writeText(lastAnswer); $("progress").textContent = "Last reply copied."; }
+      catch { $("progress").textContent = "Clipboard access isn't available in this browser."; }
+    });
+    try { const saved=JSON.parse(localStorage.getItem("sami-chat-history")||"[]"); if(Array.isArray(saved)&&saved.every(x=>["user","assistant"].includes(x.role)&&typeof x.content==="string")) { history=saved; history.forEach(x=>addMessage(x.role,x.content)); lastAnswer=[...history].reverse().find(x=>x.role==="assistant")?.content||""; lastUserPrompt=[...history].reverse().find(x=>x.role==="user")?.content||""; welcome.classList.toggle("hidden",history.length>0); updateCount(); } } catch {}
+    document.addEventListener("keydown", e => { if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k") { e.preventDefault(); promptBox.focus(); } if((e.ctrlKey||e.metaKey)&&e.key=== "Enter" && !promptBox.disabled) { e.preventDefault(); send(); } });
+    $("chatForm").addEventListener("submit", e => { e.preventDefault(); send(); });
+    promptBox.addEventListener("input", () => { promptBox.style.height = "auto"; promptBox.style.height = Math.min(promptBox.scrollHeight, 160) + "px"; });
+    promptBox.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && $("enterSendMode").checked) { e.preventDefault(); send(); } });
+    document.querySelectorAll(".suggestion").forEach(button => button.addEventListener("click", () => {
+      if(button.classList.contains("prompt-template")) { promptBox.value=button.dataset.prompt; promptBox.dispatchEvent(new Event("input")); promptBox.focus(); return; }
+      if (!generator) { $("progress").textContent = "Click Load local model first."; return; }
+      promptBox.value = button.textContent; send();
+    }));
+    updateClock(); setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
